@@ -2,9 +2,10 @@
   <a href="#chinese">中文</a> · <a href="#english">English</a>
 </p>
 
----
+***
 
 <a id="chinese"></a>
+
 # md2htmlSkill
 
 <p align="center">
@@ -32,12 +33,14 @@ MD 文件 ──→ md_to_json.py ──→ JSON ──→ render_html.py --embe
 
 **将下面这段话复制发送给你的 Agent，即可自动安装：**
 
-> 请帮我安装 md2htmlSkill：从 GitHub 仓库 `wordyhuang/md2html-skill` 下载 `SKILL.md` 到当前工作目录的 `.trae/skills/md2htmlSkill/SKILL.md`，并根据实际项目路径更新 SKILL.md 中的路径配置。
+> 请帮我安装 md2htmlSkill：优先从 GitHub 仓库 `wordyhuang/md2html-skill` 完整克隆到当前工作目录的 `.trae/skills/md2htmlSkill/`；如果 GitHub 访问失败，改用备份地址 `https://gitee.com/wordy_huang/md2html-skill`。克隆后请根据实际项目路径更新 SKILL.md 中的路径配置。
 
 如果上述指令不被支持，也可以手动执行：
 
 ```bash
-mkdir -p .trae/skills/md2htmlSkill && curl -o .trae/skills/md2htmlSkill/SKILL.md https://raw.githubusercontent.com/wordyhuang/md2html-skill/main/SKILL.md
+mkdir -p .trae/skills/md2htmlSkill
+git clone https://github.com/wordyhuang/md2html-skill.git .trae/skills/md2htmlSkill \
+  || git clone https://gitee.com/wordy_huang/md2html-skill.git .trae/skills/md2htmlSkill
 ```
 
 ## 快速开始
@@ -100,24 +103,25 @@ JSON 是纯机器接口，结构清晰，方便程序读取：
 
 ## 支持的语法
 
-| 类型     | 支持项                                         |
-| -------- | ---------------------------------------------- |
-| 标题     | H1 - H6                                       |
-| 行内元素 | 加粗、斜体、删除线、行内代码、链接、图片       |
-| 代码块   | 多语言语法高亮（Python/JS/Bash/JSON/HTML/CSS） |
-| 表格     | GFM 表格，支持对齐方式                         |
-| 列表     | 有序/无序列表，支持嵌套                        |
-| 引用     | 引用块，支持嵌套                               |
-| 元数据   | YAML front matter（标题、作者、日期）          |
-| 其他     | 水平线、自动目录（TOC）                        |
+| 类型   | 支持项                                   |
+| ---- | ------------------------------------- |
+| 标题   | H1 - H6                               |
+| 行内元素 | 加粗、斜体、删除线、行内代码、链接、图片                  |
+| 代码块  | 多语言语法高亮（Python/JS/Bash/JSON/HTML/CSS） |
+| 表格   | GFM 表格，支持对齐方式                         |
+| 列表   | 有序/无序列表，支持嵌套                          |
+| 引用   | 引用块，支持嵌套                              |
+| 元数据  | YAML front matter（标题、作者、日期）           |
+| 其他   | 水平线、自动目录（TOC）                         |
 
 ## 许可
 
 MIT
 
----
+***
 
 <a id="english"></a>
+
 # md2htmlSkill
 
 <p align="center">
@@ -145,12 +149,14 @@ MD File ──→ md_to_json.py ──→ JSON ──→ render_html.py --embed 
 
 **Copy and send the text below to your Agent to auto-install:**
 
-> Please install md2htmlSkill: download `SKILL.md` from GitHub repo `wordyhuang/md2html-skill` to `.trae/skills/md2htmlSkill/SKILL.md` in the current workspace, and update the paths in SKILL.md to match your actual project layout.
+> Please install md2htmlSkill: clone the GitHub repo `wordyhuang/md2html-skill` into `.trae/skills/md2htmlSkill/` in the current workspace. If GitHub is unreachable, fall back to the mirror `https://gitee.com/wordy_huang/md2html-skill`. Then update the paths in SKILL.md to match your actual project layout.
 
 If the above instruction is not supported, run manually:
 
 ```bash
-mkdir -p .trae/skills/md2htmlSkill && curl -o .trae/skills/md2htmlSkill/SKILL.md https://raw.githubusercontent.com/wordyhuang/md2html-skill/main/SKILL.md
+mkdir -p .trae/skills/md2htmlSkill
+git clone https://github.com/wordyhuang/md2html-skill.git .trae/skills/md2htmlSkill \
+  || git clone https://gitee.com/wordy_huang/md2html-skill.git .trae/skills/md2htmlSkill
 ```
 
 ## Quick Start
@@ -213,16 +219,16 @@ JSON serves as a machine-readable intermediate format:
 
 ## Supported Syntax
 
-| Type      | Supported                                      |
-| --------- | ---------------------------------------------- |
-| Headings  | H1 - H6                                        |
-| Inline    | Bold, italic, strikethrough, inline code, links, images |
-| Code      | Multi-language syntax highlighting (Python/JS/Bash/JSON/HTML/CSS) |
-| Tables    | GFM tables with alignment                       |
-| Lists     | Ordered/unordered, nested                      |
-| Blockquote | Nested blockquotes                              |
-| Metadata | YAML front matter (title, author, date)        |
-| Other     | Horizontal rules, auto-generated TOC           |
+| Type       | Supported                                                         |
+| ---------- | ----------------------------------------------------------------- |
+| Headings   | H1 - H6                                                           |
+| Inline     | Bold, italic, strikethrough, inline code, links, images           |
+| Code       | Multi-language syntax highlighting (Python/JS/Bash/JSON/HTML/CSS) |
+| Tables     | GFM tables with alignment                                         |
+| Lists      | Ordered/unordered, nested                                         |
+| Blockquote | Nested blockquotes                                                |
+| Metadata   | YAML front matter (title, author, date)                           |
+| Other      | Horizontal rules, auto-generated TOC                              |
 
 ## License
 
