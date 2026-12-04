@@ -12,6 +12,9 @@ output/
 temp/
 log/
 
+# Local Agent skill install
+.trae/
+
 # IDE
 .vscode/
 .idea/

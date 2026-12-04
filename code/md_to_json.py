@@ -36,6 +36,21 @@ def slugify(text: str) -> str:
     text = re.sub(r'-+', '-', text)
     return text.strip('-')
 
+# 行内公式：$...$（不匹配 $$...$$）
+MATH_INLINE_PATTERN = re.compile(r"\$(?!\$)([^$\n]+?)\$")
+
+
+def append_text_with_math(target: list, text: str) -> None:
+    """将文本中的 $formula$ 拆分为 text 与 math_inline 元素"""
+    pos = 0
+    for match in MATH_INLINE_PATTERN.finditer(text):
+        if match.start() > pos:
+            target.append({"type": "text", "content": text[pos:match.start()]})
+        target.append({"type": "math_inline", "content": match.group(1)})
+        pos = match.end()
+    if pos < len(text):
+        target.append({"type": "text", "content": text[pos:]})
+
 
 def convert_inline_tokens(tokens: list) -> list:
     """将 markdown-it 行内 token 转换为 JSON 行内元素"""
@@ -180,11 +195,8 @@ def convert_inline_with_marks(tokens: list) -> list:
                         result.append(elem)
             else:
                 if content:
-                    element = {"type": "text", "content": content}
-                    if stack:
-                        stack[-1][1].append(element)
-                    else:
-                        result.append(element)
+                    target = stack[-1][1] if stack else result
+                    append_text_with_math(target, content)
             i += 1
         elif token.type == "softbreak":
             element = {"type": "softbreak"}
@@ -290,12 +302,27 @@ def convert_block_tokens(tokens: list) -> tuple[list, list]:
                 elif tokens[i].content:
                     inline_tokens.append(tokens[i])
                 i += 1
-            content = convert_inline_with_marks(inline_tokens)
-            if content:
+            # 整段仅为 $$...$$ 时视为公式块（允许 text 与 softbreak 混排）
+            if all(t.type in ("text", "softbreak") for t in inline_tokens):
+                raw_text = "".join(
+                    "\n" if t.type == "softbreak" else t.content
+                    for t in inline_tokens
+                )
+            else:
+                raw_text = None
+            stripped = raw_text.strip() if raw_text else ""
+            if stripped.startswith("$$") and stripped.endswith("$$") and len(stripped) >= 4:
                 blocks.append({
-                    "type": "paragraph",
-                    "content": content
+                    "type": "math_block",
+                    "content": stripped[2:-2].strip()
                 })
+            else:
+                content = convert_inline_with_marks(inline_tokens)
+                if content:
+                    blocks.append({
+                        "type": "paragraph",
+                        "content": content
+                    })
             i += 1  # 跳过 paragraph_close
 
         elif token.type == "code_block" or token.type == "fence":
@@ -375,16 +402,14 @@ def convert_block_tokens(tokens: list) -> tuple[list, list]:
                                             align_val = "center"
                                     align.append(align_val)
                                     i += 1
-                                    cell_text = ""
+                                    cell_tokens = []
                                     while i < len(tokens) and tokens[i].type != "th_close":
-                                        if tokens[i].type == "text":
-                                            cell_text = tokens[i].content
-                                        elif tokens[i].type == "inline" and tokens[i].children:
-                                            cell_text = "".join(
-                                                c.content for c in tokens[i].children if c.type == "text"
-                                            )
+                                        if tokens[i].type == "inline" and tokens[i].children:
+                                            cell_tokens.extend(tokens[i].children)
+                                        elif tokens[i].type == "text" and tokens[i].content:
+                                            cell_tokens.append(tokens[i])
                                         i += 1
-                                    header.append(cell_text.strip())
+                                    header.append(convert_inline_with_marks(cell_tokens))
                                     i += 1
                                 else:
                                     i += 1
@@ -402,16 +427,14 @@ def convert_block_tokens(tokens: list) -> tuple[list, list]:
                             while i < len(tokens) and tokens[i].type != "tr_close":
                                 if tokens[i].type == "td_open":
                                     i += 1
-                                    cell_text = ""
+                                    cell_tokens = []
                                     while i < len(tokens) and tokens[i].type != "td_close":
-                                        if tokens[i].type == "text":
-                                            cell_text = tokens[i].content
-                                        elif tokens[i].type == "inline" and tokens[i].children:
-                                            cell_text = "".join(
-                                                c.content for c in tokens[i].children if c.type == "text"
-                                            )
+                                        if tokens[i].type == "inline" and tokens[i].children:
+                                            cell_tokens.extend(tokens[i].children)
+                                        elif tokens[i].type == "text" and tokens[i].content:
+                                            cell_tokens.append(tokens[i])
                                         i += 1
-                                    row.append(cell_text.strip())
+                                    row.append(convert_inline_with_marks(cell_tokens))
                                     i += 1
                                 else:
                                     i += 1
@@ -504,15 +527,32 @@ def parse_list_items(tokens: list, i: int, items: list, ordered: bool) -> int:
                     i += 1
                     i = parse_list_items(tokens, i, sub_items, ordered=False)
                     item["items"] = sub_items
+                    item["items_ordered"] = False
+                    item["items_start"] = 1
 
                 elif tokens[i].type == "ordered_list_open":
+                    sub_start = tokens[i].attrGet("start") or 1
                     sub_items = []
                     i += 1
                     i = parse_list_items(tokens, i, sub_items, ordered=True)
                     item["items"] = sub_items
+                    item["items_ordered"] = True
+                    item["items_start"] = int(sub_start) if sub_start else 1
 
                 else:
                     i += 1
+
+            # 识别 GFM 任务列表项：[ ] 或 [x]
+            if not is_task and item["content"] and item["content"][0].get("type") == "text":
+                task_match = re.match(r"^\[([ xX])\]\s*(.*)$", item["content"][0]["content"], re.DOTALL)
+                if task_match:
+                    is_task = True
+                    checked = task_match.group(1).lower() == "x"
+                    rest = task_match.group(2)
+                    if rest:
+                        item["content"][0]["content"] = rest
+                    else:
+                        item["content"].pop(0)
 
             if is_task:
                 items.append({
@@ -555,7 +595,7 @@ def md_to_json(md_path: str, json_path: str) -> dict:
 
     # 保存 JSON
     with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
+        json.dump(result, f, ensure_ascii=False, indent=2, default=str)
 
     return result
 

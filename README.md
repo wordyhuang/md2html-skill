@@ -63,6 +63,37 @@ python code/render_html.py output/input.json -o output/input.html --embed
 
 生成的 `output/input.html` 是一个完整的单文件，双击即可在浏览器中查看。
 
+### 自定义模板
+
+渲染基于 `code/templates/` 下的模板文件，用占位符替换内容：
+
+```bash
+# 指定 HTML 模板与主题 CSS（可传路径，也可传 templates 目录内的文件名）
+python code/render_html.py output/input.json -o output/input.html --embed \
+  -t custom.html -c custom_theme.css
+```
+
+模板可用占位符：`{{ lang }}`、`{{ title }}`、`{{ css }}`、`{{ data }}`、`{{ body_attrs }}`、`{{ renderer_js }}`，其中 `{{ data }}` 与 `{{ renderer_js }}` 为必需项。
+
+内置模板：
+
+| 模板 | 说明 |
+| --- | --- |
+| `default.html` | 经典静态模板，纯静态 HTML，内置目录与明暗切换 |
+| `workdesktop.html` | 默认模板，WorkDesktop AI 中后台外壳（UMD 模式）：`wd-station` 外框架、`wd-anchor` 右侧锚点导航、`el-backtop` 回到顶部、顶栏明暗切换按钮、底部状态栏（含 GitHub / Gitee 仓库地址）；移动端目录收进右上角抽屉；引用块渲染为 `wd-tips` 提示条 |
+
+`workdesktop.html` 会内联 `code/templates/vendor/` 下的 UMD 资源（Vue、Element Plus、图标、workdesktop-ai），生成结果仍是离线可用的单文件：
+
+响应式：>1200px 显示右侧悬浮锚点导航；≤1200px 改用文内目录；≤768px 隐藏文内目录，改为顶栏右上角按钮打开的抽屉目录，同时收紧留白、允许状态栏换行、回到顶部按钮自动内收，顶部标题单行省略以防横向溢出。
+
+明暗模式：顶栏右侧按钮切换，选择记忆在 `localStorage`（`md-theme`），首次访问跟随系统偏好。
+
+Markdown 元素映射：正文引用块（`blockquote`）在渲染后转换为 `wd-tips` 提示条（`type="box"`、`icon="InfoFilled"`、`bg-type="auto"`），保留行内代码等富文本，并适配明暗主题。
+
+```bash
+python code/render_html.py output/input.json -o output/input.html --embed -t workdesktop
+```
+
 ## 项目结构
 
 ```
@@ -73,6 +104,9 @@ md2htmlSkill/
 │   ├── render_html.py               # JSON → HTML 生成器
 │   ├── viewer.html                  # 通用查看器（URL 参数模式）
 │   ├── renderer/renderer.js         # JS 动态渲染器模板
+│   ├── templates/default.html       # 经典 HTML 模板
+│   ├── templates/workdesktop.html   # 默认模板（WorkDesktop AI UMD）
+│   ├── templates/vendor/            # 模板内联的 UMD 资源
 │   ├── templates/default_theme.css  # 默认 CSS 主题
 │   └── requirements.txt            # Python 依赖
 ├── document/
@@ -179,6 +213,37 @@ python code/render_html.py output/input.json -o output/input.html --embed
 
 The generated `output/input.html` is a complete single file — just double-click to view in browser.
 
+### Custom Templates
+
+Rendering is driven by template files under `code/templates/`, with placeholder substitution:
+
+```bash
+# Specify an HTML template and theme CSS (path or filename inside templates/)
+python code/render_html.py output/input.json -o output/input.html --embed \
+  -t custom.html -c custom_theme.css
+```
+
+Available placeholders: `{{ lang }}`, `{{ title }}`, `{{ css }}`, `{{ data }}`, `{{ body_attrs }}`, `{{ renderer_js }}`. The `{{ data }}` and `{{ renderer_js }}` placeholders are required.
+
+Built-in templates:
+
+| Template | Description |
+| --- | --- |
+| `default.html` | Classic static template with built-in TOC and theme toggle |
+| `workdesktop.html` | Default template, WorkDesktop AI admin shell (UMD mode): `wd-station` layout, `wd-anchor` right-side outline, `el-backtop`, header dark/light toggle, footer status bar with GitHub / Gitee repo links; mobile outline collapses into a header drawer; blockquotes render as `wd-tips` callouts |
+
+`workdesktop.html` inlines UMD assets from `code/templates/vendor/` (Vue, Element Plus, icons, workdesktop-ai), so the output stays a self-contained offline HTML file:
+
+Responsive: the floating anchor shows above 1200px; below 1200px it falls back to the in-page TOC; below 768px the in-page TOC collapses into a drawer opened from a header button, the layout tightens, the footer wraps, and the back-to-top button moves inward; the header title is single-line ellipsized to prevent horizontal overflow.
+
+Theme: a header toggle switches dark/light, persisted in `localStorage` (`md-theme`); first visit follows the system preference.
+
+Markdown mapping: blockquotes are converted after rendering into `wd-tips` callouts (`type="box"`, `icon="InfoFilled"`, `bg-type="auto"`), preserving rich text such as inline code and adapting to both themes.
+
+```bash
+python code/render_html.py output/input.json -o output/input.html --embed -t workdesktop
+```
+
 ## Project Structure
 
 ```
@@ -189,6 +254,9 @@ md2htmlSkill/
 │   ├── render_html.py               # JSON → HTML generator
 │   ├── viewer.html                  # Universal viewer (URL param mode)
 │   ├── renderer/renderer.js         # JS dynamic renderer template
+│   ├── templates/default.html       # Classic HTML template
+│   ├── templates/workdesktop.html   # Default template (WorkDesktop AI UMD)
+│   ├── templates/vendor/            # Inlined UMD assets for templates
 │   ├── templates/default_theme.css  # Default CSS theme
 │   └── requirements.txt            # Python dependencies
 ├── document/
